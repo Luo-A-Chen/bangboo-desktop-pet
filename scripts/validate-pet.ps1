@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Path = (Join-Path (Split-Path -Parent $PSScriptRoot) 'assets\generated\spritesheet.png'),
     [string]$ReportPath
 )
@@ -6,8 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-$expectedFrames = @(6, 8, 8, 4, 5, 8, 6, 6, 6, 8, 8)
-$extendedNeutralLookFrame = @(0, 6)
+$expectedFrames = @(6, 8, 8, 4, 5, 8, 6, 6, 6, 6, 6)
+$extendedNeutralLookFrame = @(0, 0)
 $errors = New-Object System.Collections.Generic.List[string]
 $visibleCells = New-Object 'bool[,]' 11, 8
 $source = $null

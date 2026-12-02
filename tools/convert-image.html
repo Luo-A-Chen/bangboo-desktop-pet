@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { margin: 0; overflow: hidden; background: transparent; }
+    canvas { display: block; background: transparent; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const w = parseInt(q.get('w') || '1920', 10);
+    const h = parseInt(q.get('h') || '1083', 10);
+    const canvas = document.getElementById('c');
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext('2d', { alpha: true });
+    const image = new Image();
+    image.onload = () => {
+      context.clearRect(0, 0, w, h);
+      context.drawImage(image, 0, 0, w, h);
+    };
+    image.src = q.get('src');
+  </script>
+</body>
+</html>

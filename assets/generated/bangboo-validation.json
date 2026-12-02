@@ -1,0 +1,15 @@
+﻿{
+    "ok":  true,
+    "file":  "E:\\Tool\\bangbu\\桌面宠物\\app\\assets\\generated\\spritesheet.png",
+    "width":  1536,
+    "height":  2288,
+    "columns":  8,
+    "rows":  11,
+    "cellWidth":  192,
+    "cellHeight":  208,
+    "spriteLayout":  "v1-8x9-compatibility",
+    "cursorLookAvailable":  false,
+    "errors":  [
+
+               ]
+}

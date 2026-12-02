@@ -1,0 +1,11 @@
+# 本地运行时状态
+pet.state.json
+
+# 编译与浏览器转换产生的临时文件
+.edge-profile-*/
+build-log.txt
+scripts/*.log
+*.exe
+
+# 本地备份、调试和参考图，仅保留在工作目录
+.ref/

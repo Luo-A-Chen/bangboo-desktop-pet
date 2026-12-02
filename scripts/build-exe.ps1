@@ -106,11 +106,14 @@ $arguments = @(
 )
 $arguments += $references | ForEach-Object { '/reference:"' + $_ + '"' }
 
-$process = Start-Process -FilePath $compiler -ArgumentList $arguments -WorkingDirectory $projectRoot -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput $logOut -RedirectStandardError $logErr
-if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $output)) {
+# 使用直接调用代替 Start-Process：本机环境同时存在 HTTPS_PROXY/https_proxy 两个
+# 仅大小写不同的环境变量，PowerShell 5.1 的 Start-Process 会因字典键冲突而失败。
+& $compiler $arguments 1> $logOut 2> $logErr | Out-Null
+$exitCode = $LASTEXITCODE
+if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $output)) {
     if (Test-Path -LiteralPath $logOut) { Get-Content -LiteralPath $logOut }
     if (Test-Path -LiteralPath $logErr) { Get-Content -LiteralPath $logErr }
-    throw "EXE build failed with exit code $($process.ExitCode)."
+    throw "EXE build failed with exit code $exitCode."
 }
 
 Remove-Item -LiteralPath $logOut,$logErr -Force -ErrorAction SilentlyContinue
