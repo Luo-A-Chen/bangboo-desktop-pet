@@ -98,7 +98,7 @@ namespace CodexDesktopPet
         private readonly Dictionary<string, Animation> animations = new Dictionary<string, Animation>();
         private readonly Dictionary<string, object> savedState;
         private readonly Random random = new Random();
-        private readonly BitmapSource[,] frames = new BitmapSource[11, 8];
+        private readonly BitmapSource[,] frames = new BitmapSource[11, 32];
         private readonly DispatcherTimer timer = new DispatcherTimer();
         private readonly double walkSpeed;
         private readonly double walkRange;
@@ -209,26 +209,39 @@ namespace CodexDesktopPet
 
         private void BuildAnimations()
         {
-            animations["idle"] = new Animation { Row = 0, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 320, 130, 280, 130, 220, 340 } };
-            animations["right"] = new Animation { Row = 1, Frames = new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, Durations = new[] { 110, 110, 110, 110, 110, 110, 110, 180 } };
-            animations["left"] = new Animation { Row = 2, Frames = new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, Durations = new[] { 110, 110, 110, 110, 110, 110, 110, 180 } };
-            animations["wave"] = new Animation { Row = 3, Frames = new[] { 0, 1, 2, 3 }, Durations = new[] { 130, 130, 130, 260 } };
-            animations["jump"] = new Animation { Row = 4, Frames = new[] { 0, 1, 2, 3, 4 }, Durations = new[] { 120, 140, 200, 140, 240 } };
-            animations["failed"] = new Animation { Row = 5, Frames = new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, Durations = new[] { 150, 150, 150, 150, 150, 150, 150, 220 } };
-            animations["waiting"] = new Animation { Row = 6, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 160, 160, 160, 160, 160, 280 } };
-            animations["thinking"] = new Animation { Row = 7, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 130, 130, 130, 130, 130, 240 } };
-            animations["review"] = new Animation { Row = 8, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 160, 160, 160, 160, 160, 300 } };
-            animations["sleep"] = new Animation { Row = 9, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 500, 500, 600, 700, 900, 1200 } };
-            animations["happy"] = new Animation { Row = 10, Frames = new[] { 0, 1, 2, 3, 4, 5 }, Durations = new[] { 160, 160, 200, 260, 200, 280 } };
+            animations["idle"] = Make32(0, 1420);
+            animations["right"] = Make32(1, 950);
+            animations["left"] = Make32(2, 950);
+            animations["wave"] = Make32(3, 650);
+            animations["jump"] = Make32(4, 840);
+            animations["failed"] = Make32(5, 1270);
+            animations["waiting"] = Make32(6, 1080);
+            animations["thinking"] = Make32(7, 890);
+            animations["review"] = Make32(8, 1100);
+            animations["sleep"] = Make32(9, 4400);
+            animations["happy"] = Make32(10, 1260);
+        }
+
+        private static Animation Make32(int row, int totalMillis)
+        {
+            int[] frames32 = new int[32];
+            int[] durations = new int[32];
+            for (int i = 0; i < 32; i++)
+            {
+                frames32[i] = i;
+                durations[i] = totalMillis / 32;
+            }
+            for (int i = 0; i < totalMillis % 32; i++) durations[i]++;
+            return new Animation { Row = row, Frames = frames32, Durations = durations };
         }
 
         private void BuildWindow(BitmapSource atlas)
         {
-            hasExtraActions = HasVisiblePixels(atlas, new Int32Rect(0, 9 * CellHeight, 8 * CellWidth, 2 * CellHeight));
-            hasLookDirections = cursorLook && !hasExtraActions && HasVisiblePixels(atlas, new Int32Rect(0, 9 * CellHeight, 8 * CellWidth, 2 * CellHeight));
+            hasExtraActions = HasVisiblePixels(atlas, new Int32Rect(0, 9 * CellHeight, 32 * CellWidth, 2 * CellHeight));
+            hasLookDirections = cursorLook && !hasExtraActions && HasVisiblePixels(atlas, new Int32Rect(0, 9 * CellHeight, 32 * CellWidth, 2 * CellHeight));
             for (int row = 0; row < 11; row++)
             {
-                for (int column = 0; column < 8; column++)
+                for (int column = 0; column < 32; column++)
                 {
                     CroppedBitmap crop = new CroppedBitmap(atlas, new Int32Rect(column * CellWidth, row * CellHeight, CellWidth, CellHeight));
                     crop.Freeze();
@@ -238,7 +251,7 @@ namespace CodexDesktopPet
 
             // 向右跑的官方第 1 行不是可循环跑动：第 0/1/7 帧偏正面，循环时会回正、卡顿。
             // 向左跑第 2 行全程侧向步态更顺。运行时用第 2 行的水平镜像作为向右跑（不改图集文件）。
-            for (int column = 0; column < 8; column++)
+            for (int column = 0; column < 32; column++)
             {
                 if (frames[2, column] != null)
                     frames[1, column] = FlipHorizontal(frames[2, column]);
@@ -388,6 +401,8 @@ namespace CodexDesktopPet
         {
             string[] candidates =
             {
+                Path.Combine(baseDirectory, "assets", "atlas", "spritesheet.png"),
+                Path.Combine(baseDirectory, "build", "spritesheet.png"),
                 Path.Combine(baseDirectory, "spritesheet.png"),
                 Path.Combine(baseDirectory, "assets", "spritesheet.png")
             };
@@ -414,7 +429,7 @@ namespace CodexDesktopPet
                 bitmap.StreamSource = stream;
                 bitmap.EndInit();
                 bitmap.Freeze();
-                if (bitmap.PixelWidth != 1536 || bitmap.PixelHeight != 2288) throw new InvalidDataException("Sprite atlas must be 1536x2288.");
+                if (bitmap.PixelWidth != 6144 || bitmap.PixelHeight != 2288) throw new InvalidDataException("Sprite atlas must be 6144x2288.");
                 return bitmap;
             }
         }
@@ -508,7 +523,8 @@ namespace CodexDesktopPet
                 if (currentAnimation == "jump")
                 {
                     int[] offsets = { 0, -18, -42, -18, 0 };
-                    window.Top = jumpBaseTop + offsets[frameIndex] * scale;
+                    int pose = frameIndex * offsets.Length / animation.Frames.Length;
+                    window.Top = jumpBaseTop + offsets[pose] * scale;
                 }
                 animation = animations[currentAnimation];
                 SetFrame(animation.Row, animation.Frames[frameIndex]);
@@ -793,6 +809,7 @@ namespace CodexDesktopPet
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
             string[] candidates =
             {
+                Path.Combine(baseDirectory, "config", "pet.config.json"),
                 Path.Combine(baseDirectory, "pet.config.json"),
                 Path.Combine(baseDirectory, "dist", "pet.config.json")
             };

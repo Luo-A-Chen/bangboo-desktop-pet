@@ -2,8 +2,9 @@ param([switch]$Force)
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$atlasWebp = Join-Path $projectRoot 'spritesheet.webp'
-$assetsDir = Join-Path $projectRoot 'assets\generated'
+$atlasWebp = Join-Path $projectRoot 'assets\atlas\spritesheet.webp'
+$atlasSourcePng = Join-Path $projectRoot 'assets\atlas\spritesheet.png'
+$assetsDir = Join-Path $projectRoot 'build'
 $atlasPng = Join-Path $assetsDir 'spritesheet.png'
 $converterPage = Join-Path $projectRoot 'tools\convert-atlas.html'
 
@@ -14,9 +15,18 @@ function Test-AtlasPng {
     $bitmap = $null
     try {
         $bitmap = [System.Drawing.Image]::FromFile($Path)
-        return ($bitmap.Width -eq 1536 -and $bitmap.Height -eq 2288)
+        return ($bitmap.Width -eq 6144 -and $bitmap.Height -eq 2288)
     } catch { return $false }
     finally { if ($null -ne $bitmap) { $bitmap.Dispose() } }
+}
+
+if (Test-Path -LiteralPath $atlasSourcePng) {
+    New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
+    Copy-Item -LiteralPath $atlasSourcePng -Destination $atlasPng -Force
+    if (-not (Test-AtlasPng -Path $atlasPng)) {
+        throw "Source atlas must be 6144x2288: $atlasSourcePng"
+    }
+    return
 }
 
 if (-not (Test-Path -LiteralPath $atlasWebp)) { throw "Missing source atlas: $atlasWebp" }
@@ -42,7 +52,7 @@ try {
     $arguments = @(
         '--headless=new', '--disable-gpu', '--disable-breakpad', '--disable-crash-reporter',
         '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-device-scale-factor=1',
-        '--window-size=1536,2288', '--default-background-color=00000000',
+        '--window-size=6144,2288', '--default-background-color=00000000',
         '--run-all-compositor-stages-before-draw', '--virtual-time-budget=2000',
         ('--user-data-dir=' + $profileFull), ('--crash-dumps-dir=' + (Join-Path $profileFull 'Crashpad')),
         ('--screenshot=' + $atlasPng), $pageUrl
@@ -51,7 +61,7 @@ try {
     $deadline = [DateTime]::UtcNow.AddSeconds(12)
     while ((-not (Test-Path -LiteralPath $atlasPng)) -and ([DateTime]::UtcNow -lt $deadline)) { Start-Sleep -Milliseconds 200 }
     if (-not (Test-AtlasPng -Path $atlasPng)) {
-        throw "The local atlas conversion did not produce a valid 1536x2288 PNG (Edge exit code $($edgeProcess.ExitCode))."
+        throw "The local atlas conversion did not produce a valid 6144x2288 PNG (Edge exit code $($edgeProcess.ExitCode))."
     }
 }
 finally {

@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$configPath = Join-Path $projectRoot 'dist\pet.config.json'
+$configPath = Join-Path $projectRoot 'config\pet.config.json'
 $config = if (Test-Path -LiteralPath $configPath) { Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
 $appName = if ($config -and $config.name) { [string]$config.name } else { 'CodexDesktopPet' }
 foreach ($invalidCharacter in [IO.Path]::GetInvalidFileNameChars()) {
@@ -16,11 +16,14 @@ if (-not $appName) { $appName = 'CodexDesktopPet' }
 $outputName = $appName + '.exe'
 $output = Join-Path $projectRoot $outputName
 $activeNamePath = Join-Path $projectRoot 'dist\active-exe-name.txt'
+$buildDir = Join-Path $projectRoot 'build'
 
 $source = Join-Path $projectRoot 'src\CodexDesktopPet.cs'
-$atlas = Join-Path $projectRoot 'assets\generated\spritesheet.png'
-$icon = Join-Path $projectRoot 'assets\generated\pet.ico'
-New-Item -ItemType Directory -Path (Split-Path -Parent $configPath) -Force | Out-Null
+$atlas = Join-Path $buildDir 'spritesheet.png'
+$icon = Join-Path $buildDir 'pet.ico'
+New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
+New-Item -ItemType Directory -Path (Split-Path -Parent $activeNamePath) -Force | Out-Null
+if (-not (Test-Path -LiteralPath $configPath)) { throw 'config/pet.config.json is missing.' }
 
 if (Test-Path -LiteralPath $activeNamePath) {
     $oldOutputName = (Get-Content -LiteralPath $activeNamePath -Raw).Trim()
@@ -36,10 +39,10 @@ if (Test-Path -LiteralPath $activeNamePath) {
 if (-not (Test-Path -LiteralPath $atlas)) {
     & (Join-Path $PSScriptRoot 'setup.ps1')
 }
-if (-not (Test-Path -LiteralPath $atlas)) { throw 'assets/generated/spritesheet.png is missing.' }
+if (-not (Test-Path -LiteralPath $atlas)) { throw 'build/spritesheet.png is missing.' }
 
 & (Join-Path $PSScriptRoot 'create-icon.ps1') -AtlasPath $atlas -OutputPath $icon
-if (-not (Test-Path -LiteralPath $icon)) { throw 'assets/generated/pet.ico was not created.' }
+if (-not (Test-Path -LiteralPath $icon)) { throw 'build/pet.ico was not created.' }
 
 $outputFullPath = [IO.Path]::GetFullPath($output)
 $processName = [IO.Path]::GetFileNameWithoutExtension($outputName)

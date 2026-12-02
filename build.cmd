@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 
-echo [1/4] Converting spritesheet.webp...
+echo [1/4] Converting assets/atlas/spritesheet.webp...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\setup.ps1" -Force
 if errorlevel 1 goto :failed
 

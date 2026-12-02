@@ -36,12 +36,12 @@ public static class PetNativeMethods
 }
 '@
 
-    $configPath = Join-Path $PSScriptRoot 'pet.config.json'
+    $configPath = Join-Path $projectRoot 'config\pet.config.json'
     $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $localePath = Join-Path $PSScriptRoot 'locale.zh-CN.json'
     $locale = Get-Content -LiteralPath $localePath -Raw -Encoding UTF8 | ConvertFrom-Json
     $appName = if ($config.name) { [string]$config.name } else { [string]$locale.appName }
-    $atlasPath = Join-Path $projectRoot 'assets\generated\spritesheet.png'
+    $atlasPath = Join-Path $projectRoot 'build\spritesheet.png'
 
     if (-not (Test-Path -LiteralPath $atlasPath)) { & (Join-Path $projectRoot 'scripts\setup.ps1') }
     if (-not (Test-Path -LiteralPath $atlasPath)) { throw 'The PNG atlas is unavailable after setup.' }

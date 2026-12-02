@@ -1,7 +1,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$atlasPath = Join-Path $projectRoot 'assets\generated\spritesheet.png'
+$atlasPath = Join-Path $projectRoot 'build\spritesheet.png'
 $framesDir = Join-Path $projectRoot 'assets\extra-frames'
 
 if (-not (Test-Path -LiteralPath $framesDir)) { return }
@@ -20,7 +20,7 @@ try {
     foreach ($entry in @(@('idle', 0), @('sleep', 9), @('happy', 10))) {
         $rowName = $entry[0]
         $row = [int]$entry[1]
-        for ($column = 0; $column -lt 6; $column++) {
+        for ($column = 0; $column -lt 32; $column++) {
             $cellPath = Join-Path $framesDir "$rowName-$column.png"
             if (Test-Path -LiteralPath $cellPath) {
                 $cell = [System.Drawing.Image]::FromFile($cellPath)

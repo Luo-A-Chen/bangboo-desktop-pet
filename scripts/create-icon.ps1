@@ -12,8 +12,8 @@ $writer = $null
 
 try {
     $source = New-Object System.Drawing.Bitmap($AtlasPath)
-    if ($source.Width -ne 1536 -or $source.Height -ne 2288) {
-        throw "The converted atlas must be 1536x2288, got $($source.Width)x$($source.Height)."
+    if ($source.Width -ne 6144 -or $source.Height -ne 2288) {
+        throw "The converted atlas must be 6144x2288, got $($source.Width)x$($source.Height)."
     }
 
     $entries = New-Object System.Collections.ArrayList

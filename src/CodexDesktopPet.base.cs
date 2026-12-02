@@ -333,6 +333,8 @@ namespace CodexDesktopPet
         {
             string[] candidates =
             {
+                Path.Combine(baseDirectory, "assets", "atlas", "spritesheet.png"),
+                Path.Combine(baseDirectory, "build", "spritesheet.png"),
                 Path.Combine(baseDirectory, "spritesheet.png"),
                 Path.Combine(baseDirectory, "assets", "spritesheet.png")
             };
@@ -535,6 +537,7 @@ namespace CodexDesktopPet
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
             string[] candidates =
             {
+                Path.Combine(baseDirectory, "config", "pet.config.json"),
                 Path.Combine(baseDirectory, "pet.config.json"),
                 Path.Combine(baseDirectory, "dist", "pet.config.json")
             };

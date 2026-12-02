@@ -27,8 +27,8 @@
 ## 快速构建
 
 1. 下载或克隆本仓库。
-2. 将 Codex 宠物图集命名为 `spritesheet.webp`，放在项目根目录。
-3. 按需修改 `dist/pet.config.json` 中的名称、大小和移动参数。
+2. 将 Codex 宠物图集命名为 `spritesheet.webp`（或 `spritesheet.png`），放在 `assets/atlas/`。
+3. 按需修改 `config/pet.config.json` 中的名称、大小和移动参数。
 4. 双击 `build.cmd`。
 5. 等待转换、校验和编译完成。
 
@@ -38,10 +38,10 @@
 <name>.exe
 ```
 
-每次构建都会重新读取根目录的 `spritesheet.webp`，执行以下流程：
+每次构建都会重新读取 `assets/atlas/` 中的图集源，执行以下流程：
 
 ```text
-WebP 转换 -> 图集校验 -> 图标生成 -> 配置嵌入 -> EXE 编译
+图集准备 -> 附加帧合成 -> 图集校验 -> 图标生成 -> 配置嵌入 -> EXE 编译
 ```
 
 ## 运行环境
@@ -85,7 +85,7 @@ WebP 转换 -> 图集校验 -> 图标生成 -> 配置嵌入 -> EXE 编译
 
 ## 配置
 
-运行配置位于 `dist/pet.config.json`，修改后重启程序生效。
+运行配置位于 `config/pet.config.json`，修改后重启程序生效。
 
 | 配置项                              | 说明                          | 示例             |
 | ----------------------------------- | ----------------------------- | ---------------- |
@@ -117,15 +117,15 @@ WebP 转换 -> 图集校验 -> 图标生成 -> 配置嵌入 -> EXE 编译
 
 ### 重新嵌入 EXE
 
-1. 用新 WebP 覆盖根目录的 `spritesheet.webp`。
+1. 用新 WebP/PNG 覆盖 `assets/atlas/spritesheet.webp` 或 `assets/atlas/spritesheet.png`。
 2. 双击根目录的 `build.cmd`。
-3. 脚本会强制重新转换并校验图集，从第一帧生成文件图标，然后按 `dist/pet.config.json` 的 `name` 在根目录生成 EXE。
+3. 脚本会强制重新转换并校验图集，从第一帧生成文件图标，然后按 `config/pet.config.json` 的 `name` 在根目录生成 EXE。
 
 重建时会自动关闭当前项目中正在运行的 EXE，不会影响其他目录里的副本。
 
 ## 构建与验证
 
-项目只保留一个构建入口。每次构建都会重新读取根目录的 `spritesheet.webp`，不会复用上一次生成的 PNG：
+项目只保留一个构建入口。每次构建都会重新读取 `assets/atlas/` 中的图集源，输出到 `build/`：
 
 ```text
 build.cmd
@@ -147,7 +147,7 @@ Start-Process (Join-Path . $exeName) -ArgumentList --self-test -Wait
 powershell -NoProfile -ExecutionPolicy Bypass -File .\dist\pet.ps1 -SelfTest
 ```
 
-构建脚本直接使用 Windows 自带的 `csc.exe` 和 WPF 程序集。WebP 会通过本机 Microsoft Edge 转换为 `assets/generated/spritesheet.png`，第一帧会生成 `assets/generated/pet.ico` 并嵌入 EXE；这些文件和浏览器临时文件均为可再生文件，不应提交到版本库。需要保存校验报告时，可向 `validate-pet.ps1` 传入 `-ReportPath`。
+构建脚本直接使用 Windows 自带的 `csc.exe` 和 WPF 程序集。若仅有 WebP，会通过本机 Microsoft Edge 转换为 `build/spritesheet.png`；第一帧会生成 `build/pet.ico` 并嵌入 EXE。`build/` 与浏览器临时文件均为可再生内容，不应提交到版本库。需要保存校验报告时，可向 `validate-pet.ps1` 传入 `-ReportPath`。
 
 ## 项目结构
 
@@ -156,30 +156,41 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\dist\pet.ps1 -SelfTest
 |-- README.md                      使用、配置、构建和发布说明
 |-- build.cmd                      唯一构建入口：转换、校验、生成图标和 EXE
 |-- start-pet.cmd                  启动当前构建出的 EXE；缺失时启动回退版本
-|-- spritesheet.webp               便于直接替换的原始宠物图集
 |-- <name>.exe                     按配置名称生成的独立成品（生成文件）
-|-- assets/
-|   `-- generated/                 构建缓存目录（生成目录）
-|       |-- spritesheet.png        WebP 转换后的 1536×2288 PNG
-|       `-- pet.ico                从第一帧生成的多尺寸真彩色图标
-|-- dist/
+|-- config/
 |   |-- pet.config.json            名称、大小、速度与默认行为配置
+|   |-- pet.config.base.json       基线配置备份
+|   `-- pet.bangboo.json           图集元数据描述
+|-- assets/
+|   |-- atlas/                     图集源、立绘参考与 gallery 清单
+|   |   |-- spritesheet.webp       便于替换的原始宠物图集（WebP）
+|   |   |-- spritesheet.png        原始宠物图集（PNG，优先于 WebP）
+|   |   `-- gallery.json           立绘图库清单
+|   |-- stickers/                  运行时贴纸与清单
+|   |-- raw/                       原始表情包源素材（不直接参与运行）
+|   `-- extra-frames/              附加动作帧（如 sleep/happy）
+|-- build/                         构建缓存目录（生成目录，gitignore）
+|   |-- spritesheet.png            构建用最终图集 PNG
+|   `-- pet.ico                    从第一帧生成的多尺寸真彩色图标
+|-- dist/
 |   |-- locale.zh-CN.json          PowerShell 回退版本的中文菜单文本
 |   |-- pet.ps1                    无 EXE 时可运行的 PowerShell 回退程序
 |   |-- start-pet.vbs              隐藏 PowerShell 控制台窗口的启动器
 |   `-- active-exe-name.txt        当前 EXE 文件名（构建生成）
 |-- scripts/
-|   |-- setup.ps1                  调用 Edge 将 WebP 转换为透明 PNG
-|   |-- validate-pet.ps1           校验尺寸、透明格和 8×9/8×11 布局
-|   |-- create-icon.ps1            生成多尺寸 PNG 压缩 ICO，保持原始颜色
+|   |-- setup.ps1                  准备图集 PNG（复制源或 Edge 转换 WebP）
+|   |-- compose-extra-rows.ps1     合成附加动作行
+|   |-- validate-pet.ps1           校验尺寸、透明格和布局
+|   |-- create-icon.ps1            生成多尺寸 PNG 压缩 ICO
 |   `-- build-exe.ps1              嵌入图集、配置和图标并调用 csc.exe
 |-- src/
 |   `-- CodexDesktopPet.cs         WPF/C# 主程序源码
 `-- tools/
-    `-- convert-atlas.html         Edge 无头模式使用的本地图集转换页面
+    |-- convert-atlas.html         Edge 无头模式使用的本地图集转换页面
+    `-- *.py                       图集切片 / 扩展辅助脚本
 ```
 
-其中标记为“生成”的文件可以随时删除；再次运行 `build.cmd` 会重新创建。发布给普通用户时只需要根目录的 `<name>.exe`，其他文件仅用于配置覆盖、源码开发和重新构建。
+其中 `build/` 下文件可以随时删除；再次运行 `build.cmd` 会重新创建。发布给普通用户时只需要根目录的 `<name>.exe`，其他文件仅用于配置覆盖、源码开发和重新构建。
 
 ## 常见问题
 
